@@ -1,0 +1,43 @@
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.math.BigInteger;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+public class Main {
+    public static void main(String[] args) {
+        try {
+            // Step 1: Read JSON file as string
+            String json = new String(Files.readAllBytes(Paths.get("roots.json")));
+
+            // Step 2: Regex to find all "base" and "value" entries
+            Pattern pattern = Pattern.compile("\"base\"\\s*:\\s*\"(\\d+)\"\\s*,\\s*\"value\"\\s*:\\s*\"([^\"]+)\"");
+            Matcher matcher = pattern.matcher(json);
+
+            BigInteger product = BigInteger.ONE; // Step 3: initialize product
+            int count = 0; // Number of roots found
+
+            // Step 4: Decode each root and multiply
+            while (matcher.find()) {
+                int base = Integer.parseInt(matcher.group(1));
+                String value = matcher.group(2);
+
+                BigInteger root = new BigInteger(value, base); // decode root
+                product = product.multiply(root);
+                count++;
+            }
+
+            // Step 5: Apply (-1)^n
+            BigInteger constantC = (count % 2 == 0) ? product : product.negate();
+
+            // Step 6: Print constant term
+            System.out.println(constantC);
+
+        } catch (IOException e) {
+            System.out.println("Error: Make sure roots.json file exists in the same folder.");
+            e.printStackTrace();
+        }
+    }
+}
+
